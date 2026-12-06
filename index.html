@@ -45,6 +45,17 @@ table.grid td{border:1px inset #fff;padding:8px;vertical-align:top;background:#c
 .dname:hover .tip,.dname:focus-within .tip{display:block}
 .getit{display:flex;gap:6px;flex-wrap:wrap}
 .note{background:#ffffcc;border:2px inset #fff;padding:12px 14px}
+.plist{display:grid;gap:18px;margin:14px 0}
+.pitem{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-start}
+.plabel{background:#fff;border:1px dashed #444;padding:10px 14px;max-width:100%;overflow-x:auto;box-sizing:border-box}
+.plabel .ph{display:flex;justify-content:space-between;align-items:baseline;gap:18px}
+.plabel b{font:700 18px Arial,Helvetica,sans-serif}
+.plabel small{font:12px Arial,Helvetica,sans-serif;white-space:nowrap}
+.plabel pre{margin:6px 0 0;font:12px/1.35 "Courier New",Courier,monospace;white-space:pre}
+.pctl{display:flex;flex-direction:column;gap:8px;font-size:16px}
+.pctl input{width:4em;font:inherit}
+.pbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0}
+.pbar select{font:inherit}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:20px}
 .cols h2,.route h2{margin:0 0 6px;font-size:24px}
 .cols ul{margin:0;padding-left:22px}
@@ -76,7 +87,7 @@ pre.print{margin:0;padding:14px 16px;font:15px/1.4 Cousine,monospace;overflow-x:
 <header class="band top"><div class="wrap">
 <h1>Rieley's Archive</h1>
 <p class="tag">Old floppies, read and saved before they fade</p>
-<nav aria-label="Site"><a href="#home" data-r="home">Disks</a>|<a href="#emulator" data-r="emulator">The virtual Kaypro</a>|<a href="#video" data-r="video">Video disks</a>|<a href="#about" data-r="about">How I read them</a></nav>
+<nav aria-label="Site"><a href="#home" data-r="home">Disks</a>|<a href="#emulator" data-r="emulator">The virtual Kaypro</a>|<a href="#video" data-r="video">Video disks</a>|<a href="#about" data-r="about">How I read them</a>|<a href="#print" data-r="print">Print labels (<span id="cartN">0</span>)</a></nav>
 <hr class="bev">
 </div></header>
 
@@ -104,6 +115,7 @@ pre.print{margin:0;padding:14px 16px;font:15px/1.4 Cousine,monospace;overflow-x:
 </div></section>
 
 <section class="band route" id="r-disk" hidden style="padding-top:0"><div class="wrap" id="dWrap"></div></section>
+<section class="band route" id="r-print" hidden style="padding-top:0"><div class="wrap" id="pWrap"></div></section>
 
 <section class="band route" id="r-about" hidden style="padding-top:0"><div class="wrap">
 <h2>How I read them</h2>
@@ -861,7 +873,7 @@ function renderHome(){
     const what=el('td',{text:d.desc||(d.files.length+' files: '+progsOf(d.files))});
     if(hits.length)what.append(el('span',{class:'hit'},'Matches: ',el('code',{text:hits.slice(0,8).join(', ')+(hits.length>8?' and '+(hits.length-8)+' more':'')})));
     rows.append(el('tr',{},el('td',{},name),el('td',{text:d.machine}),what,
-      el('td',{},d.listing?el('span',{text:'Listing only',style:'font-size:15px'}):el('div',{class:'getit'},el('button',{class:'btn',onclick:()=>bootDisk(d),text:'Boot'}),dl(enc(d.image),'Download')))));
+      el('td',{},el('div',{class:'getit'},...(d.listing?[el('span',{text:'Listing only',style:'font-size:15px;align-self:center'})]:[el('button',{class:'btn',onclick:()=>bootDisk(d),text:'Boot'}),dl(enc(d.image),'Download')]),printBtn(d)))));
   }
   if(archReady){
     if(!arch.length)rows.append(el('tr',{},el('td',{colspan:'4',text:'No disks yet. Add images to the disks folder and run build_catalog.py.'})));
@@ -886,11 +898,12 @@ function renderDisk(slug){
     row('Space used',kib(d.used)+' used, '+kib(d.free)+' free'),row('Programs',progsOf(d.files)),row('Image file',d.listing?'Kept offline':d.image+' ('+kib(d.size)+')'),row('Added',fmtDate(d.added))));
   const btns=d.listing?el('div',{class:'note',style:'margin-top:14px',text:'This disk is commercial software, so the archive shows its label, listing and files but does not share the disk image.'}):el('div',{class:'getit',style:'margin-top:14px'},el('button',{class:'btn',style:'font-weight:700',onclick:()=>bootDisk(d),text:'Boot it in the Kaypro'}),dl(enc(d.image),'Download the image'));
   if(d.flux&&!d.listing)btns.append(dl(enc(d.flux),'Raw flux (.scp)'));
+  const pb=d.listing?el('div',{class:'getit',style:'margin-top:10px'},printBtn(d)):(btns.append(printBtn(d)),null);
   const sizes=el('div',{class:'sizes inset'});
   for(const f of d.files.slice().sort((a,b)=>a.idx-b.idx))sizes.append(el('div',{},el('span',{text:(f.user?f.user+'/':'')+f.name}),el('span',{text:kib(f.size)})));
   w.append(el('p',{class:'crumb'},el('a',{href:'#home',text:'Home'}),' > Disks > '+d.title),
     el('h2',{text:d.title,style:'font-size:32px;color:#000080;margin:0 0 12px'}),
-    el('div',{class:'dtop'},el('div',{},photo),el('div',{},d.desc?el('p',{style:'margin:0 0 10px',text:d.desc}):null,info,btns)),
+    el('div',{class:'dtop'},el('div',{},photo),el('div',{},d.desc?el('p',{style:'margin:0 0 10px',text:d.desc}):null,info,btns,pb)),
     el('h3',{text:'Directory printout',style:'font-size:22px;margin:24px 0 6px'}),
     el('pre',{class:'print inset',text:dirLines(d.files,'B')+'\nB>'}),
     el('h3',{text:'Files and sizes',style:'font-size:22px;margin:20px 0 6px'}),sizes,
@@ -898,11 +911,12 @@ function renderDisk(slug){
 }
 function route(){
   let h=(location.hash||'').slice(1)||'home';
-  const map={home:'r-home',emulator:'r-emulator',video:'r-video',about:'r-about'};
+  const map={home:'r-home',emulator:'r-emulator',video:'r-video',about:'r-about',print:'r-print'};
   const id=map[h]||(h.startsWith('disk-')?'r-disk':'r-home');
   document.querySelectorAll('.route').forEach(r=>r.hidden=r.id!==id);
   document.querySelectorAll('nav [data-r]').forEach(a=>{const on=(a.dataset.r===h)||(id==='r-home'&&a.dataset.r==='home');if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(id==='r-disk')renderDisk(h);
+  if(id==='r-print')renderPrint();
 }
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 async function loadArchive(){
@@ -912,6 +926,96 @@ async function loadArchive(){
   }catch(e){alertBox('The disk catalog could not be loaded. If you are running this from your computer, use a local web server, or open the live site.')}
   archReady=true;fillMachines();renderHome();route();
 }
+/* ---------- print list and disk labels ---------- */
+let cart={},labW='4.4';
+try{cart=JSON.parse(localStorage.getItem('rarchive.print')||'{}')||{};labW=localStorage.getItem('rarchive.labw')||'4.4'}catch(e){cart={}}
+function saveCart(){try{localStorage.setItem('rarchive.print',JSON.stringify(cart))}catch(e){}
+  $('cartN').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function printBtn(d){
+  const b=el('button',{class:'btn',type:'button'});
+  const set=()=>{b.textContent=cart[d.slug]?'Remove from print':'Add to print';b.setAttribute('aria-pressed',cart[d.slug]?'true':'false')};
+  b.addEventListener('click',()=>{if(cart[d.slug])delete cart[d.slug];else cart[d.slug]=1;saveCart();set()});
+  set();return b;
+}
+function labelData(d){
+  const bls=/kaypro 4/i.test(d.machine)?2048:1024;
+  const fs=d.files.map(f=>{const i=f.name.lastIndexOf('.');return{n:i<0?f.name:f.name.slice(0,i),x:i<0?'':f.name.slice(i+1),k:Math.ceil(f.size/bls)*bls/1024}})
+    .sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:a.x<b.x?-1:a.x>b.x?1:0);
+  const cap=((d.format||'').match(/(\d+)K/)||[])[1],side=((d.format||'').split(',')[0]||'').trim().toLowerCase();
+  const used=fs.reduce((s,f)=>s+f.k,0);
+  return{title:d.title,sub:d.machine+(side?', '+side:''),fs,rows:Math.max(1,Math.ceil(fs.length/3)),
+    line:f=>f.n.padEnd(8)+' '+f.x.padEnd(3)+' '+(f.k+'K').padStart(5),
+    foot:fs.length+' File(s), occupying '+used+'K'+(cap?' of '+cap+'K total capacity':'')};
+}
+function labelPreview(d){
+  const L=labelData(d),cols=[[],[],[]];
+  L.fs.forEach((f,i)=>cols[Math.floor(i/L.rows)].push(L.line(f)));
+  const head='Name     Ext  Bytes',lines=[[head,head,head].join(' | '),'-'.repeat(head.length*3+6)];
+  for(let r=0;r<L.rows;r++)lines.push([0,1,2].map(c=>(cols[c][r]||'').padEnd(head.length)).join(' | ').trimEnd());
+  lines.push('',L.foot);
+  return el('div',{class:'plabel'},el('div',{class:'ph'},el('b',{text:L.title}),el('small',{text:L.sub})),el('pre',{text:lines.join('\n')}));
+}
+function renderPrint(){
+  const w=$('pWrap');w.textContent='';
+  w.append(el('p',{class:'crumb'},el('a',{href:'#home',text:'Home'}),' > Print labels'),
+    el('h2',{text:'Print labels',style:'font-size:32px;color:#000080;margin:0 0 8px'}),
+    el('p',{style:'margin:0 0 10px',text:'Hit Add to print on any disk and it lands here. Make the PDF, print it at 100% scale (not fit to page), and cut along the dashed lines. Each label has the title and the DIR listing, sized to stick on the disk.'}));
+  const ids=Object.keys(cart).filter(s=>arch.some(d=>d.slug===s));
+  if(!archReady){w.append(el('p',{text:'Loading the disk list.'}));return}
+  if(!ids.length){w.append(el('div',{class:'note'},'Nothing in the print list yet. Go to ',el('a',{href:'#home',text:'the disks'}),' and hit Add to print.'));return}
+  const sel=el('select',{id:'pW'});
+  [['4.4','4.4 inches wide, fits on a 5.25 inch disk'],['5','5 inches wide'],['5.6','5.6 inches wide, fits a sleeve']].forEach(([v,t])=>sel.append(el('option',{value:v,text:t})));
+  sel.value=labW;sel.addEventListener('change',()=>{labW=sel.value;try{localStorage.setItem('rarchive.labw',labW)}catch(e){}});
+  const st=el('span',{role:'status'});
+  const go=el('button',{class:'btn',type:'button',style:'font-weight:700',text:'Make the PDF',onclick:async()=>{
+    go.disabled=true;st.textContent='Making the PDF';
+    try{await makeLabelsPDF(ids.map(s=>[arch.find(d=>d.slug===s),cart[s]]),parseFloat(labW));st.textContent='Done. Check your downloads for Disk labels.pdf.'}
+    catch(e){st.textContent=e.message}go.disabled=false}});
+  const clr=el('button',{class:'btn',type:'button',text:'Empty the list',onclick:()=>{cart={};saveCart();renderPrint()}});
+  w.append(el('div',{class:'pbar'},el('label',{},'Label size ',sel),go,clr,st));
+  const list=el('div',{class:'plist'});
+  for(const s of ids){
+    const d=arch.find(x=>x.slug===s);
+    const n=el('input',{type:'number',min:'1',max:'50',value:String(cart[s]),'aria-label':'Copies of '+d.title});
+    n.addEventListener('change',()=>{cart[s]=Math.min(50,Math.max(1,parseInt(n.value)||1));n.value=cart[s];saveCart()});
+    list.append(el('div',{class:'pitem'},labelPreview(d),el('div',{class:'pctl'},el('label',{},'Copies ',n),
+      el('button',{class:'btn',type:'button',text:'Remove',onclick:()=>{delete cart[s];saveCart();renderPrint()}}),el('a',{href:'#'+s,text:'Open disk page'}))));
+  }
+  w.append(list);
+}
+function loadJsPDF(){return new Promise((res,rej)=>{
+  if(window.jspdf)return res();
+  const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  sc.onload=()=>res();sc.onerror=()=>rej(new Error('Could not load the PDF maker. Check your connection and try again.'));document.head.append(sc)})}
+async function makeLabelsPDF(items,inches){
+  await loadJsPDF();
+  const doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'});
+  const W=612,H=792,IN=72,S=inches/5.6,LW=5.6*IN*S,mx=(W-LW)/2,pad=0.18*IN*S,lh=10.5*S;
+  const header=()=>{doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Cut along the dashed lines',W/2,0.4*IN,{align:'center'})};
+  header();let y=0.6*IN;
+  for(const[d,copies]of items)for(let c=0;c<copies;c++){
+    const L=labelData(d),rows=L.rows,LH=(0.3*IN+20+10.5*(rows+1)+10.5*2+0.2*IN)*S;
+    if(y+LH>H-0.4*IN&&y>0.6*IN){doc.addPage();header();y=0.6*IN}
+    doc.setLineDashPattern([4*S,3*S],0);doc.setLineWidth(0.6*S);doc.rect(mx,y,LW,LH);doc.setLineDashPattern([],0);
+    const x0=mx+pad,xr=mx+LW-pad,ty=y+0.18*IN*S+14*S;
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5*S);const subW=doc.getTextWidth(L.sub);
+    doc.text(L.sub,xr,ty-2*S,{align:'right'});
+    doc.setFont('helvetica','bold');let fs=15*S;doc.setFontSize(fs);
+    while(fs>7*S&&doc.getTextWidth(L.title)>LW-2*pad-subW-12*S){fs-=0.5;doc.setFontSize(fs)}
+    doc.text(L.title,x0,ty);
+    const yy=ty+20*S,colw=(LW-2*pad)/3;
+    doc.setFont('courier','normal');doc.setFontSize(8*S);
+    for(let ci=0;ci<3;ci++)doc.text('Name     Ext  Bytes',x0+ci*colw,yy);
+    doc.setLineWidth(0.4*S);doc.line(x0,yy+3*S,xr,yy+3*S);
+    L.fs.forEach((f,i)=>doc.text(L.line(f),x0+Math.floor(i/rows)*colw,yy+lh*(i%rows+1)));
+    for(let ci=1;ci<3;ci++)doc.line(x0+ci*colw-6*S,yy-8*S,x0+ci*colw-6*S,yy+lh*rows+2*S);
+    doc.text(L.foot,x0,yy+lh*(rows+1)+4*S);
+    y+=LH+0.25*IN*S;
+  }
+  doc.save('Disk labels.pdf');
+}
+saveCart();
+
 route();loadArchive();
 
 /* ---------- run ---------- */
