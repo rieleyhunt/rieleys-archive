@@ -9,7 +9,9 @@ Put files in the disks folder with matching names:
     xmas86.txt    one line description (optional)
 
 Then run:  python build_catalog.py
-Images without a readable Kaypro directory are skipped and listed.
+Kaypro II and Kaypro 4 images are read as CP/M disks. PC images (160K, 180K,
+320K, 360K, 720K, 1.2M and 1.44M) are read as DOS disks and boot in the DOS PC.
+Images without a readable directory are skipped and listed.
 
 Disks in the private folder are listed on the site (photo, DIR, files, search)
 but their .img and .scp are never published: keep private/ out of the repo.
@@ -25,6 +27,18 @@ GEOM = {
     409600: dict(id="k4", machine="Kaypro 4", fmt="Double sided, 40 tracks, 390K",
                  bls=2048, dsm=196, drm=63, al0=0xC0, off=1),
 }
+# PC floppy sizes: sectors per track, sides, tracks, label used on the site
+PC_GEOM = {
+    163840: (8, 1, 40, "Single sided, 40 tracks, 160K"),
+    184320: (9, 1, 40, "Single sided, 40 tracks, 180K"),
+    327680: (8, 2, 40, "Double sided, 40 tracks, 320K"),
+    368640: (9, 2, 40, "Double sided, 40 tracks, 360K"),
+    737280: (9, 2, 80, "Double sided, 80 tracks, 720K"),
+    1228800: (15, 2, 80, "Double sided, 80 tracks, high density, 1.2M"),
+    1474560: (18, 2, 80, "Double sided, 80 tracks, high density, 1.44M"),
+}
+# FAT layout when a disk has no BPB (early DOS): media byte -> (sec/cluster, root entries, sec/FAT)
+OLD_DOS = {0xFE: (1, 64, 1), 0xFC: (1, 64, 2), 0xFF: (2, 112, 1), 0xFD: (2, 112, 2)}
 PHOTO_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif")
 NAME_OK = re.compile(r"^[A-Z0-9$#&!%'@^_~{}()\-]{1,8}(\.[A-Z0-9$#&!%'@^_~{}()\-]{0,3})?$")
 
@@ -100,7 +114,7 @@ def file_bytes(d, g, f):
 
 def text_words(data, name):
     """Words from files that read as text, so the site can search inside them."""
-    if name.endswith((".COM", ".OVR", ".REL", ".PRL")) or not data:
+    if name.upper().endswith((".COM", ".OVR", ".REL", ".PRL", ".EXE", ".SYS", ".BIN", ".DRV", ".PIC", ".DAT")) or not data:
         return []
     cut = data.find(b"\x1a")
     if cut >= 0:
@@ -118,6 +132,111 @@ def text_words(data, name):
             if len(seen) >= 800:
                 break
     return seen
+
+
+def dos_layout(d):
+    """Read the FAT12 layout from the boot sector, or from the media byte on early DOS disks."""
+    spt, heads, tracks, fmt = PC_GEOM[len(d)]
+    bps = d[11] | d[12] << 8
+    spc, res, nfat = d[13], d[14] | d[15] << 8, d[16]
+    root, total = d[17] | d[18] << 8, d[19] | d[20] << 8
+    spf = d[22] | d[23] << 8
+    ok = (bps == 512 and spc in (1, 2, 4, 8) and res >= 1 and nfat in (1, 2) and 16 <= root <= 512
+          and total * 512 == len(d) and 1 <= spf <= 12)
+    if not ok:
+        media = d[512]
+        if media not in OLD_DOS or d[513:515] != b"\xff\xff":
+            return None
+        spc, root, spf = OLD_DOS[media]
+        res, nfat = 1, 2
+    fat_at = res * 512
+    root_at = fat_at + nfat * spf * 512
+    data_at = root_at + ((root * 32 + 511) // 512) * 512
+    clusters = (len(d) - data_at) // (spc * 512)
+    return dict(fat=fat_at, root=root_at, nroot=root, data=data_at, csize=spc * 512, clusters=clusters, fmt=fmt)
+
+
+def fat12(d, L, n):
+    o = L["fat"] + n * 3 // 2
+    v = d[o] | d[o + 1] << 8
+    return v >> 4 if n & 1 else v & 0xFFF
+
+
+def dos_chain(d, L, start, limit):
+    out, n, seen = b"", start, set()
+    while 2 <= n < 0xFF0 and n not in seen and n - 2 < L["clusters"] and len(out) < limit:
+        seen.add(n)
+        o = L["data"] + (n - 2) * L["csize"]
+        out += d[o:o + L["csize"]]
+        n = fat12(d, L, n)
+    return out[:limit]
+
+
+def dos_entries(raw):
+    for i in range(0, len(raw) - 31, 32):
+        e = raw[i:i + 32]
+        if e[0] == 0:
+            break
+        if e[0] == 0xE5 or e[11] == 0x0F or e[0] == 0x2E:
+            continue
+        yield e
+
+
+def dos_name(e):
+    n = e[0:8].decode("latin1").rstrip()
+    x = e[8:11].decode("latin1").rstrip()
+    if n[:1] == "\x05":
+        n = "\xe5" + n[1:]
+    return n + ("." + x if x else "")
+
+
+def dos_date(e):
+    t, dt = e[22] | e[23] << 8, e[24] | e[25] << 8
+    if not dt:
+        return None
+    y, m, dd = 1980 + (dt >> 9), (dt >> 5) & 15, dt & 31
+    if not (1 <= m <= 12 and 1 <= dd <= 31):
+        return None
+    return "%04d-%02d-%02d %02d:%02d" % (y, m, dd, t >> 11, (t >> 5) & 63)
+
+
+def read_dos(d):
+    """List every file on a FAT12 disk, folders included. Returns (files, free, volume, cluster) or None."""
+    L = dos_layout(d)
+    if not L:
+        return None
+    files, idx, volume = [], [0], [""]
+
+    def walk(raw, path, depth):
+        for e in dos_entries(raw):
+            attr = e[11]
+            name = dos_name(e)
+            if attr & 0x08:
+                if not path:
+                    volume[0] = name.replace(".", "")
+                continue
+            if not NAME_OK.match(name.upper()):
+                continue
+            start, size = e[26] | e[27] << 8, int.from_bytes(e[28:32], "little")
+            rec = {"user": 0, "name": path + name, "idx": idx[0], "size": 0 if attr & 0x10 else size}
+            idx[0] += 1
+            when = dos_date(e)
+            if when:
+                rec["date"] = when
+            if attr & 0x10:
+                rec["dir"] = True
+                files.append(rec)
+                if depth < 6 and start >= 2:
+                    walk(dos_chain(d, L, start, 64 * 1024), path + name + "\\", depth + 1)
+                continue
+            words = text_words(dos_chain(d, L, start, size), name) if size else []
+            if words:
+                rec["words"] = words
+            files.append(rec)
+
+    walk(d[L["root"]:L["root"] + L["nroot"] * 32], "", 0)
+    free = sum(1 for n in range(2, L["clusters"] + 2) if fat12(d, L, n) == 0) * L["csize"]
+    return files, free, volume[0], L["csize"], L["fmt"]
 
 
 def git_added(path):
@@ -162,28 +281,42 @@ def main():
             path, listing = os.path.join(PRIVATE, img), True
         raw = open(path, "rb").read()
         data = parse_imd(raw) if raw[:3] == b"IMD" else raw
-        g = GEOM.get(len(data))
-        if not g:
-            skipped.append((img, "not a Kaypro II or Kaypro 4 image (%d bytes)" % len(data))); continue
-        files, free = read_dir(data, g)
-        good = [f for f in files if NAME_OK.match(f["name"])]
-        if not files or len(good) / len(files) < 0.7:
-            skipped.append((img, "no readable directory, maybe a double sided disk read on one side")); continue
         stem = os.path.splitext(img)[0]
         photo = next((exts[e] for e in PHOTO_EXT if e in exts), None)
         desc = ""
         if ".txt" in exts:
             desc = open(os.path.join(DISKS, exts[".txt"]), encoding="utf-8", errors="replace").readline().strip()[:300]
-        disks.append({
+        entry = {
             "slug": "disk-" + re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-"),
             "title": nice(stem), "image": None if listing else img, "size": len(raw),
             "photo": photo, "flux": None if listing else exts.get(".scp"), "desc": desc,
             "listing": listing,
-            "machine": g["machine"], "format": g["fmt"],
-            "files": sorted(files, key=lambda f: f["idx"]),
-            "used": sum(f["size"] for f in files), "free": free,
-            "added": git_added(path),
-        })
+        }
+        if listing:
+            entry["local"] = "private/" + img  # only there on your own computer, for testing
+        g = GEOM.get(len(data))
+        if g:
+            files, free = read_dir(data, g)
+            good = [f for f in files if NAME_OK.match(f["name"])]
+            if not files or len(good) / len(files) < 0.7:
+                skipped.append((img, "no readable directory, maybe a double sided disk read on one side")); continue
+            entry.update(system="cpm", machine=g["machine"], format=g["fmt"])
+        elif len(data) in PC_GEOM:
+            got = read_dos(data)
+            if got:
+                files, free, volume, csize, fmt = got
+                entry.update(system="dos", machine="IBM PC", format=fmt, cluster=csize)
+                if volume:
+                    entry["volume"] = volume
+            else:
+                # no DOS directory: a booter that starts the computer itself
+                files, free = [], 0
+                entry.update(system="dos", machine="IBM PC", format=PC_GEOM[len(data)][3] + ", boots on its own", boot=True)
+        else:
+            skipped.append((img, "not a Kaypro or PC disk size (%d bytes)" % len(data))); continue
+        entry.update(files=sorted(files, key=lambda f: f["idx"]),
+                     used=sum(f["size"] for f in files), free=free, added=git_added(path))
+        disks.append(entry)
     cat = {"updated": datetime.date.today().isoformat(), "disks": disks}
     with open(os.path.join(DISKS, "catalog.json"), "w", encoding="utf-8") as f:
         json.dump(cat, f, indent=1)

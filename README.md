@@ -1,6 +1,6 @@
 # Rieley's Archive
 
-A static website for archived floppy disks. It shows every disk with a photo, a DIR printout and a file list, lets visitors search by disk name, file name or text on the disk, filters by machine, and boots any Kaypro II or Kaypro 4 disk in a virtual Kaypro right in the browser.
+A static website for archived floppy disks. It shows every disk with a photo, a DIR printout and a file list, lets visitors search by disk name, file name or text on the disk, filters by machine, boots any Kaypro II or Kaypro 4 disk in a virtual Kaypro, and runs PC disks on a DOS PC, all right in the browser.
 
 ## What's in this folder
 
@@ -8,6 +8,7 @@ A static website for archived floppy disks. It shows every disk with a photo, a 
 |---|---|
 | `index.html` | The whole site, emulator included |
 | `build_catalog.py` | Reads the disks folder and writes `disks/catalog.json` |
+| `dos/` | The DOS PC: DOSBox built for the web (GPL 2, see `dos/README.txt`) |
 | `disks/` | Your disk images, photos, flux reads and descriptions |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
@@ -22,11 +23,15 @@ Give every file for one disk the same name:
 | `xmas86.scp` | Optional raw flux read, shown as a download |
 | `xmas86.txt` | Optional one line description for the table |
 
+PC disks work the same way. Any 160K, 180K, 320K, 360K, 720K, 1.2M or 1.44M image is read as a DOS disk, so its files, folders and text are searchable, and it runs on the DOS PC with the disk in drive A. A PC disk with no DOS files on it (a booter) starts the PC from the disk instead.
+
 Then run `python build_catalog.py`. It lists every disk it added and skips any image without a readable directory, such as a double sided disk read on one side. Commit the disks folder with the new `catalog.json`.
 
 ## Commercial disks: the private folder
 
 Put a disk's .img and .scp in `private/` instead of `disks/` and the site still lists it, with its photo, DIR printout, files and search, but shows "Listing only" instead of Boot and Download. The `.gitignore` keeps `private/` out of the repository, so those images never go online. Airport and xmas86 start out there; move a disk into `disks/` and rerun the script if you decide to share it.
+
+You can still play a private disk yourself. When the site runs on your own computer (see Testing below), private disks get a Boot here button that loads the image straight from `private/`. On the live site, the DOS PC's Load a disk image button runs any image from your computer without uploading it anywhere.
 
 ## Putting it on GitHub Pages
 
