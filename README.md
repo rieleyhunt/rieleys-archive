@@ -27,6 +27,8 @@ PC disks work the same way. Any 160K, 180K, 320K, 360K, 720K, 1.2M or 1.44M imag
 
 Games that came on several disks go together as a set. Name the first disk plainly and the rest with a dash and a suffix, for example `Centurion.img`, `Centurion-Data-1.img` and `Centurion-Data-2.img`. Booting any of them loads the whole set: the DOS PC copies every disk into one folder on drive C, like installing to a hard disk, so the game never needs a disk swap.
 
+A photo of the box goes in `disks/` as the first disk's name plus `-box`, for example `Centurion-box.jpg`, and shows on every disk page in the set.
+
 Then run `python build_catalog.py`. It lists every disk it added and skips any image without a readable directory, such as a double sided disk read on one side. Commit the disks folder with the new `catalog.json`.
 
 ## Commercial disks: the private folder

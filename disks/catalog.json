@@ -690,7 +690,8 @@
     "disk-centurion",
     "disk-centurion-data-1",
     "disk-centurion-data-2"
-   ]
+   ],
+   "box": "Centurion-box.jpg"
   },
   {
    "slug": "disk-centurion-data-1",
