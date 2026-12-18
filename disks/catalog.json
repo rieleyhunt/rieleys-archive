@@ -685,7 +685,210 @@
    ],
    "used": 348673,
    "free": 7168,
-   "added": "2026-12-18"
+   "added": "2026-12-18",
+   "setDisks": [
+    "disk-centurion",
+    "disk-centurion-data-1",
+    "disk-centurion-data-2"
+   ]
+  },
+  {
+   "slug": "disk-centurion-data-1",
+   "title": "Centurion Data 1",
+   "image": null,
+   "size": 368640,
+   "photo": "Centurion-Data-1.jpg",
+   "flux": null,
+   "desc": "Centurion: Defender of Rome, Data 1 disk. EGA graphics for the map, gladiators, chariot races, naval battles and negotiations.",
+   "listing": true,
+   "local": "private/Centurion-Data-1.img",
+   "system": "dos",
+   "machine": "IBM PC",
+   "format": "Double sided, 40 tracks, 360K",
+   "cluster": 1024,
+   "files": [
+    {
+     "user": 0,
+     "name": "EMAP.DAT",
+     "idx": 0,
+     "size": 20221,
+     "date": "1990-04-22 01:40"
+    },
+    {
+     "user": 0,
+     "name": "EINIT.DAT",
+     "idx": 1,
+     "size": 25508,
+     "date": "1990-05-08 19:16"
+    },
+    {
+     "user": 0,
+     "name": "EGLAD.DAT",
+     "idx": 2,
+     "size": 52319,
+     "date": "1990-05-11 11:41"
+    },
+    {
+     "user": 0,
+     "name": "ERACE.DAT",
+     "idx": 3,
+     "size": 39629,
+     "date": "1990-05-13 17:46"
+    },
+    {
+     "user": 0,
+     "name": "ENEGO.DAT",
+     "idx": 4,
+     "size": 161108,
+     "date": "1990-05-13 23:47"
+    },
+    {
+     "user": 0,
+     "name": "ENAVAL.DAT",
+     "idx": 5,
+     "size": 38654,
+     "date": "1990-05-24 18:13"
+    },
+    {
+     "user": 0,
+     "name": "EMAP.DIR",
+     "idx": 6,
+     "size": 40,
+     "date": "1990-04-22 01:40"
+    },
+    {
+     "user": 0,
+     "name": "EINIT.DIR",
+     "idx": 7,
+     "size": 140,
+     "date": "1990-05-08 19:16"
+    },
+    {
+     "user": 0,
+     "name": "EGLAD.DIR",
+     "idx": 8,
+     "size": 480,
+     "date": "1990-05-11 11:41"
+    },
+    {
+     "user": 0,
+     "name": "ERACE.DIR",
+     "idx": 9,
+     "size": 280,
+     "date": "1990-05-13 17:46"
+    },
+    {
+     "user": 0,
+     "name": "ENEGO.DIR",
+     "idx": 10,
+     "size": 2040,
+     "date": "1990-05-13 23:47"
+    },
+    {
+     "user": 0,
+     "name": "ENAVAL.DIR",
+     "idx": 11,
+     "size": 520,
+     "date": "1990-05-24 18:13"
+    }
+   ],
+   "used": 340939,
+   "free": 15360,
+   "added": "2026-12-18",
+   "set": "disk-centurion",
+   "setTitle": "Centurion"
+  },
+  {
+   "slug": "disk-centurion-data-2",
+   "title": "Centurion Data 2",
+   "image": null,
+   "size": 368640,
+   "photo": "Centurion-Data-2.jpg",
+   "flux": null,
+   "desc": "Centurion: Defender of Rome, Data 2 disk. VGA graphics for the map, chariot races, naval battles and negotiations.",
+   "listing": true,
+   "local": "private/Centurion-Data-2.img",
+   "system": "dos",
+   "machine": "IBM PC",
+   "format": "Double sided, 40 tracks, 360K",
+   "cluster": 1024,
+   "files": [
+    {
+     "user": 0,
+     "name": "MMAP.DAT",
+     "idx": 0,
+     "size": 23516,
+     "date": "1990-04-22 01:40"
+    },
+    {
+     "user": 0,
+     "name": "MNEGO.DAT",
+     "idx": 1,
+     "size": 196775,
+     "date": "1990-05-02 18:29"
+    },
+    {
+     "user": 0,
+     "name": "MINIT.DAT",
+     "idx": 2,
+     "size": 41349,
+     "date": "1990-05-08 19:16"
+    },
+    {
+     "user": 0,
+     "name": "MRACE.DAT",
+     "idx": 3,
+     "size": 49309,
+     "date": "1990-05-13 18:03"
+    },
+    {
+     "user": 0,
+     "name": "MNAVAL.DAT",
+     "idx": 4,
+     "size": 34713,
+     "date": "1990-05-24 18:13"
+    },
+    {
+     "user": 0,
+     "name": "MMAP.DIR",
+     "idx": 5,
+     "size": 40,
+     "date": "1990-04-22 01:40"
+    },
+    {
+     "user": 0,
+     "name": "MNEGO.DIR",
+     "idx": 6,
+     "size": 2040,
+     "date": "1990-05-02 18:29"
+    },
+    {
+     "user": 0,
+     "name": "MINIT.DIR",
+     "idx": 7,
+     "size": 140,
+     "date": "1990-05-08 19:16"
+    },
+    {
+     "user": 0,
+     "name": "MRACE.DIR",
+     "idx": 8,
+     "size": 280,
+     "date": "1990-05-13 18:03"
+    },
+    {
+     "user": 0,
+     "name": "MNAVAL.DIR",
+     "idx": 9,
+     "size": 500,
+     "date": "1990-05-24 18:13"
+    }
+   ],
+   "used": 348662,
+   "free": 8192,
+   "added": "2026-12-18",
+   "set": "disk-centurion",
+   "setTitle": "Centurion"
   },
   {
    "slug": "disk-klid101",
