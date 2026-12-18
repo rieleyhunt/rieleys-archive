@@ -957,6 +957,11 @@ function renderHome(){
 }
 ['fQ','fM','fT'].forEach(id=>$(id).addEventListener('input',renderHome));
 $('fClear').addEventListener('click',()=>{$('fQ').value='';$('fM').value='';$('fT').value='';renderHome();$('fQ').focus()});
+function boxPhoto(d){
+  const lead=setOf(d)[0]||d;if(!lead.box)return null;
+  return el('figure',{style:'margin:14px 0 0'},el('div',{class:'photo inset'},el('img',{src:enc(lead.box),alt:'The box for '+lead.title,loading:'lazy'})),
+    el('figcaption',{style:'font-size:14px;margin-top:6px',text:'The box it came in'}));
+}
 function setNote(d){
   const ms=setOf(d);if(ms.length<2)return null;
   const p=el('p',{class:'setnote',style:'margin:0 0 10px'},'Disk '+(ms.indexOf(d)+1)+' of '+ms.length+' in a set: ');
@@ -979,7 +984,7 @@ function renderDisk(slug){
   for(const f of d.files.slice().sort((a,b)=>a.idx-b.idx))sizes.append(el('div',{},el('span',{text:(f.user?f.user+'/':'')+f.name}),el('span',{text:f.dir?'folder':kib(f.size)})));
   w.append(el('p',{class:'crumb'},el('a',{href:'#home',text:'Home'}),' > Disks > '+d.title),
     el('h2',{text:d.title,style:'font-size:32px;color:#000080;margin:0 0 12px'}),
-    el('div',{class:'dtop'},el('div',{},photo),el('div',{},d.desc?el('p',{style:'margin:0 0 10px',text:d.desc}):null,setNote(d),info,btns,pb)),
+    el('div',{class:'dtop'},el('div',{},photo,boxPhoto(d)),el('div',{},d.desc?el('p',{style:'margin:0 0 10px',text:d.desc}):null,setNote(d),info,btns,pb)),
     el('h3',{text:'Directory printout',style:'font-size:22px;margin:24px 0 6px'}),
     el('pre',{class:'print inset',text:dirFor(d)+(isDos(d)?'\n\nA>':'\nB>')}),
     el('h3',{text:'Files and sizes',style:'font-size:22px;margin:20px 0 6px'}),sizes,

@@ -326,6 +326,13 @@ def main():
             for i, m in enumerate(members):
                 m["set"] = lead["slug"]
                 m["setTitle"] = lead["title"]
+    # A box photo for a set or a single disk: Name-box.jpg next to the disk photos
+    for stem_l, d in by_stem_slug.items():
+        stem = os.path.splitext(os.path.basename(d["local"] if d["listing"] else d["image"]))[0]
+        for e in PHOTO_EXT:
+            if os.path.exists(os.path.join(DISKS, stem + "-box" + e)):
+                d["box"] = stem + "-box" + e
+                break
     cat = {"updated": datetime.date.today().isoformat(), "disks": disks}
     with open(os.path.join(DISKS, "catalog.json"), "w", encoding="utf-8") as f:
         json.dump(cat, f, indent=1)
