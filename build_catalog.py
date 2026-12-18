@@ -317,6 +317,15 @@ def main():
         entry.update(files=sorted(files, key=lambda f: f["idx"]),
                      used=sum(f["size"] for f in files), free=free, added=git_added(path))
         disks.append(entry)
+    # Disk sets: Name.img plus Name-Data-1.img, Name-Data-2.img and so on boot together
+    by_stem_slug = {os.path.splitext(d["local"] if d["listing"] else d["image"])[0].split("/")[-1].lower(): d for d in disks}
+    for stem_l, lead in by_stem_slug.items():
+        members = sorted((d for s, d in by_stem_slug.items() if s.startswith(stem_l + "-")), key=lambda d: d["title"].lower())
+        if members:
+            lead["setDisks"] = [lead["slug"]] + [m["slug"] for m in members]
+            for i, m in enumerate(members):
+                m["set"] = lead["slug"]
+                m["setTitle"] = lead["title"]
     cat = {"updated": datetime.date.today().isoformat(), "disks": disks}
     with open(os.path.join(DISKS, "catalog.json"), "w", encoding="utf-8") as f:
         json.dump(cat, f, indent=1)

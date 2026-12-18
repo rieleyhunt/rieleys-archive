@@ -267,7 +267,7 @@ pre.print{margin:0;padding:14px 16px;font:15px/1.4 Cousine,monospace;overflow-x:
     <div class="slot" id="dosSlot"><i></i><span id="dosStat">A: empty</span></div>
     <button class="pill" id="dosLoad">Load a disk image</button>
     <button class="pill" id="dosReset" disabled>Reset</button>
-    <input type="file" id="dosFile" accept=".img,.ima,.dsk,.vfd,.imd" hidden>
+    <input type="file" id="dosFile" accept=".img,.ima,.dsk,.vfd,.imd" multiple hidden>
   </div>
 </div>
 </div></section>
@@ -279,6 +279,7 @@ pre.print{margin:0;padding:14px 16px;font:15px/1.4 Cousine,monospace;overflow-x:
 <dt><code>CD GAMES</code> and <code>CD \</code></dt><dd>Go into a folder, and back to the top.</dd>
 <dt>Running a program</dt><dd>Type its name without the .EXE or .COM, so <code>GAME.EXE</code> starts with <code>GAME</code>. A .BAT file runs the same way. Or click a file in the list and it gets typed for you.</dd>
 <dt><code>TYPE README.TXT</code></dt><dd>Shows a text file on the screen.</dd>
+<dt>Games on several disks</dt><dd>Every disk in the set gets copied into one folder on drive C, the way you'd install it to a hard disk, so the game never asks you to swap. The first two disks are also in drives A and B.</dd>
 </dl>
 </div>
 <div class="guide"><h2>Good to know</h2>
@@ -890,8 +891,13 @@ async function getDisk(d){
   const g=geomFor(u.length);if(!g)throw new Error(d.image+' is not a Kaypro II or Kaypro 4 image');
   d.dk={g,data:u,name:d.title};return d.dk;
 }
+function setOf(d){
+  const lead=d.set?arch.find(x=>x.slug===d.set):d;
+  if(!lead||!lead.setDisks)return[d];
+  return lead.setDisks.map(s=>arch.find(x=>x.slug===s)).filter(Boolean);
+}
 async function bootDisk(d){
-  if(isDos(d)){try{const dk=await getDisk(d);runDos(d.title,dk.data,d.boot,d)}catch(e){alertBox(e.message)}return}
+  if(isDos(d)){try{const ms=setOf(d).filter(m=>!m.listing);const imgs=[];for(const m of ms)imgs.push({d:m,data:(await getDisk(m)).data});runDos(imgs,d.boot)}catch(e){alertBox(e.message)}return}
   try{const dk=await getDisk(d);
     insert(1,{g:dk.g,data:dk.data.slice(),name:d.title});
     cold();for(const c of 'B:\rDIR\r')key(c.charCodeAt(0));
@@ -934,7 +940,7 @@ function renderHome(){
     const hits=toks.length?matchDisk(d,toks):[];if(!hits)continue;
     shown++;
     const name=el('span',{class:'dname'},el('a',{href:'#'+d.slug,text:d.title}),el('span',{class:'tip',role:'tooltip',text:dirFor(d)}));
-    const what=el('td',{text:d.desc||(d.files.length+' files: '+progsOf(d.files))});
+    const what=el('td',{text:(d.set?'Part of the '+d.setTitle+' set. ':'')+(d.desc||(d.files.length+' files: '+progsOf(d.files)))});
     if(hits.length)what.append(el('span',{class:'hit'},'Matches: ',el('code',{text:hits.slice(0,8).join(', ')+(hits.length>8?' and '+(hits.length-8)+' more':'')})));
     rows.append(el('tr',{},el('td',{},name),el('td',{text:d.machine}),what,
       el('td',{},el('div',{class:'getit'},...(d.listing?(canLocal(d)?[el('button',{class:'btn',onclick:()=>bootLocal(d),text:'Boot here',title:'Only on your own computer'})]:[el('span',{text:'Listing only',style:'font-size:15px;align-self:center'})]):[el('button',{class:'btn',onclick:()=>bootDisk(d),text:'Boot'}),dl(enc(d.image),'Download')]),printBtn(d)))));
@@ -951,6 +957,12 @@ function renderHome(){
 }
 ['fQ','fM','fT'].forEach(id=>$(id).addEventListener('input',renderHome));
 $('fClear').addEventListener('click',()=>{$('fQ').value='';$('fM').value='';$('fT').value='';renderHome();$('fQ').focus()});
+function setNote(d){
+  const ms=setOf(d);if(ms.length<2)return null;
+  const p=el('p',{class:'setnote',style:'margin:0 0 10px'},'Disk '+(ms.indexOf(d)+1)+' of '+ms.length+' in a set: ');
+  ms.forEach((m,i)=>{if(i)p.append(', ');p.append(m===d?el('b',{text:m.title}):el('a',{href:'#'+m.slug,text:m.title}))});
+  p.append('. Booting any of them loads the whole set.');return p;
+}
 function renderDisk(slug){
   const w=$('dWrap');w.textContent='';
   const d=arch.find(x=>x.slug===slug);
@@ -967,7 +979,7 @@ function renderDisk(slug){
   for(const f of d.files.slice().sort((a,b)=>a.idx-b.idx))sizes.append(el('div',{},el('span',{text:(f.user?f.user+'/':'')+f.name}),el('span',{text:f.dir?'folder':kib(f.size)})));
   w.append(el('p',{class:'crumb'},el('a',{href:'#home',text:'Home'}),' > Disks > '+d.title),
     el('h2',{text:d.title,style:'font-size:32px;color:#000080;margin:0 0 12px'}),
-    el('div',{class:'dtop'},el('div',{},photo),el('div',{},d.desc?el('p',{style:'margin:0 0 10px',text:d.desc}):null,info,btns,pb)),
+    el('div',{class:'dtop'},el('div',{},photo),el('div',{},d.desc?el('p',{style:'margin:0 0 10px',text:d.desc}):null,setNote(d),info,btns,pb)),
     el('h3',{text:'Directory printout',style:'font-size:22px;margin:24px 0 6px'}),
     el('pre',{class:'print inset',text:dirFor(d)+(isDos(d)?'\n\nA>':'\nB>')}),
     el('h3',{text:'Files and sizes',style:'font-size:22px;margin:20px 0 6px'}),sizes,
@@ -1004,8 +1016,12 @@ function loadDosLib(){
 }
 async function dosStop(){if(dosRun){const r=dosRun;dosRun=null;try{await r.stop()}catch(e){}}}
 const dosSafe=t=>String(t).replace(/[^A-Za-z0-9 .,:'()!?]/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'Your disk';
-function dosFiles(d){
+function dosFiles(d,more){
   const fl=$('dosFl');fl.textContent='';
+  if(d&&more&&more.length){const all=[d,...more];$('dosFs').textContent=all.length+' disks copied to drive C';
+    for(const m of all){fl.append(el('li',{},el('div',{class:'none',text:m.title})));
+      for(const f of m.files.slice().sort((a,b)=>a.idx-b.idx))if(!f.dir)fl.append(el('li',{},el('button',{type:'button',title:'Type this name at the prompt',onclick:()=>dosType(f)},el('span',{text:f.name}),el('span',{class:'sz',text:kib(f.size)}))))}
+    return}
   if(!d){$('dosFs').textContent='Loaded from your computer.';return}
   $('dosFs').textContent=d.format+(d.volume?', volume '+d.volume:'');
   const fs=d.files.slice().sort((a,b)=>a.idx-b.idx);
@@ -1016,9 +1032,10 @@ function dosType(f){
   if(!dosRun||!dosRun.ci)return;
   const parts=f.name.split('\\'),base=parts.pop(),dir=parts.join('\\');
   let cmd;
-  if(f.dir)cmd='CD \\'+f.name;
-  else if(/\.(EXE|COM|BAT)$/.test(base))cmd=(dir?'CD \\'+dir+'\r':'CD \\\r')+base.replace(/\.(EXE|COM|BAT)$/,'');
-  else cmd='TYPE '+(dir?'\\'+dir+'\\':'')+base;
+  const root=dosRun.hd?'\\'+dosRun.hd:'';
+  if(f.dir)cmd='CD '+root+'\\'+f.name;
+  else if(/\.(EXE|COM|BAT)$/.test(base))cmd='CD '+root+(dir?'\\'+dir:'\\')+'\r'+base.replace(/\.(EXE|COM|BAT)$/,'');
+  else cmd='TYPE '+root+(dir?'\\'+dir+'\\':'\\')+base;
   dosKeys(cmd+'\r');
 }
 async function dosKeys(text){
@@ -1029,41 +1046,57 @@ async function dosKeys(text){
     const code=KC[ch]??ch.charCodeAt(0);ci.simulateKeyPress(code);await new Promise(r=>setTimeout(r,25));
   }
 }
-async function runDos(title,bytes,booter,d){
-  dosLast={title,bytes,booter,d};
+let dosSet=[],dosAt=0;
+function dosShow(){
+  const n=dosSet.length,cur=dosSet[dosAt];
+  $('dosStat').textContent=(cur?cur.title:'')+(n>1?' and '+(n-1)+' more disk'+(n>2?'s':'')+', on drive C':'');
+}
+async function runDos(imgs,booter){
+  dosLast={imgs,booter};dosSet=imgs.map(x=>({title:x.d?x.d.title:x.title,d:x.d}));dosAt=0;
   if(location.hash!=='#dos')location.hash='dos';
   const st=$('dosStat'),slot=$('dosSlot');
   st.textContent='Starting the DOS PC';
   try{await loadDosLib()}catch(e){st.textContent=e.message;return}
   await dosStop();
   const scr=$('dosScr');scr.textContent='';const box=el('div',{class:'pcbox'});scr.append(box);
-  const name=dosSafe(title);
-  const conf=booter
-    ?'[autoexec]\nboot disk.img\n'
-    :'[autoexec]\n@echo off\nimgmount a disk.img -t floppy > nul\na:\ncls\necho '+name+' is in drive A.\necho Type DIR to see the files, then type a program name to run it.\necho.\ndir /w\n';
+  const names=imgs.map((x,i)=>'disk'+(i+1)+'.img');
+  const name=dosSafe(dosSet[0].title);
+  const hd=!booter&&imgs.length>1?(name.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)||'GAME'):'';
+  let conf;
+  if(booter)conf='[autoexec]\nboot '+names.join(' ')+'\n';
+  else if(!hd)conf='[autoexec]\n@echo off\nimgmount a disk1.img -t floppy > nul\na:\ncls\necho '+name+' is in drive A.\necho Type DIR to see the files, then type a program name to run it.\necho.\ndir /w\n';
+  else{
+    const letters='ABDEFGHIJ';
+    conf='[autoexec]\n@echo off\nmount c . > nul\n'+names.map((n,i)=>'imgmount '+letters[i]+' '+n+' -t floppy > nul\n').join('')+
+      'c:\nmd \\'+hd+'\ncd \\'+hd+'\n'+names.map((n,i)=>'copy '+letters[i]+':\\*.* > nul\n').join('')+
+      'cls\necho All '+imgs.length+' disks of '+name+' are copied into C:\\'+hd+', like installing to a hard disk.\necho Type DIR to see the files, then type a program name to run it.\necho.\ndir /w\n';
+  }
   let ciRes;const ciP=new Promise(r=>ciRes=r);
-  const props=Dos(box,{dosboxConf:conf,initFs:[{path:'disk.img',contents:bytes.slice()}],
+  const props=Dos(box,{dosboxConf:conf,initFs:imgs.map((x,i)=>({path:names[i],contents:x.data.slice()})),
     pathPrefix:new URL('dos/emulators/',location.href).href,autoStart:true,noCloud:true,thinSidebar:true,theme:'dark',
     onEvent:(ev,ci)=>{if(ev==='ci-ready')ciRes(ci)}});
-  props.ci=ciP;dosRun=props;
-  st.textContent=title;slot.classList.add('on');$('dosReset').disabled=false;
-  dosFiles(d);
+  props.ci=ciP;props.hd=hd;dosRun=props;
+  slot.classList.add('on');$('dosReset').disabled=false;dosShow();
+  dosFiles(dosSet[0].d,dosSet.slice(1).map(x=>x.d).filter(Boolean));
   setTimeout(()=>$('dosScr').scrollIntoView({block:'center'}),50);
 }
 async function bootLocal(d){
   try{const r=await fetch(d.local);if(!r.ok)throw new Error(d.local+' was not found. Is it in your private folder?');
     let u=new Uint8Array(await r.arrayBuffer());if(u.length>3&&u[0]===0x49&&u[1]===0x4D&&u[2]===0x44)u=parseIMD(u);
-    if(isDos(d))runDos(d.title,u,d.boot,d);
+    if(isDos(d)){const imgs=[];for(const m of setOf(d)){if(m===d){imgs.push({d:m,data:u});continue}
+      const r2=await fetch(m.local||enc(m.image));if(!r2.ok)throw new Error((m.local||m.image)+' was not found.');imgs.push({d:m,data:new Uint8Array(await r2.arrayBuffer())})}
+      runDos(imgs,d.boot)}
     else{const g=geomFor(u.length);if(!g)throw new Error('Not a Kaypro image');d.dk={g,data:u,name:d.title};const keep=d.listing;d.listing=false;await bootDisk(d);d.listing=keep}
   }catch(e){alertBox(e.message);location.hash='home'}
 }
 $('dosLoad').addEventListener('click',()=>$('dosFile').click());
 $('dosFile').addEventListener('change',async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  let u=new Uint8Array(await f.arrayBuffer());if(u.length>3&&u[0]===0x49&&u[1]===0x4D&&u[2]===0x44)u=parseIMD(u);
-  runDos(f.name.replace(/\.[^.]+$/,''),u,false,null);
+  const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));e.target.value='';if(!fs.length)return;
+  const imgs=[];for(const f of fs){let u=new Uint8Array(await f.arrayBuffer());if(u.length>3&&u[0]===0x49&&u[1]===0x4D&&u[2]===0x44)u=parseIMD(u);imgs.push({title:f.name.replace(/\.[^.]+$/,''),data:u})}
+  runDos(imgs,false);
 });
-$('dosReset').addEventListener('click',()=>{if(dosLast)runDos(dosLast.title,dosLast.bytes,dosLast.booter,dosLast.d)});
+$('dosReset').addEventListener('click',()=>{if(dosLast)runDos(dosLast.imgs,dosLast.booter)});
+
 window.addEventListener('hashchange',()=>{if(location.hash!=='#dos'&&dosRun){dosStop();const scr=$('dosScr');scr.textContent='';
   scr.append(el('div',{class:'pcidle'},el('div',{},el('b',{text:'The PC was switched off when you left this page.'}),el('br'),'Press Reset to start it again.'))) ;$('dosSlot').classList.remove('on')}});
 /* ---------- print list and disk labels ---------- */

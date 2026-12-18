@@ -25,6 +25,8 @@ Give every file for one disk the same name:
 
 PC disks work the same way. Any 160K, 180K, 320K, 360K, 720K, 1.2M or 1.44M image is read as a DOS disk, so its files, folders and text are searchable, and it runs on the DOS PC with the disk in drive A. A PC disk with no DOS files on it (a booter) starts the PC from the disk instead.
 
+Games that came on several disks go together as a set. Name the first disk plainly and the rest with a dash and a suffix, for example `Centurion.img`, `Centurion-Data-1.img` and `Centurion-Data-2.img`. Booting any of them loads the whole set: the DOS PC copies every disk into one folder on drive C, like installing to a hard disk, so the game never needs a disk swap.
+
 Then run `python build_catalog.py`. It lists every disk it added and skips any image without a readable directory, such as a double sided disk read on one side. Commit the disks folder with the new `catalog.json`.
 
 ## Commercial disks: the private folder
