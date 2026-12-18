@@ -2046,6 +2046,206 @@
    "added": "2026-12-05"
   },
   {
+   "slug": "disk-tandy-backup-centurion",
+   "title": "Tandy Backup Centurion",
+   "image": null,
+   "size": 368640,
+   "photo": "Tandy-Backup-Centurion.jpg",
+   "flux": null,
+   "desc": "Backup of the Centurion program disk, made by the original owner on a 3M single sided 96 TPI disk and formatted with Tandy DOS 3.2.",
+   "listing": true,
+   "local": "private/Tandy-Backup-Centurion.img",
+   "system": "dos",
+   "machine": "IBM PC",
+   "format": "Double sided, 40 tracks, 360K",
+   "cluster": 1024,
+   "files": [
+    {
+     "user": 0,
+     "name": "CENTURIO.EXE",
+     "idx": 0,
+     "size": 32429,
+     "date": "1990-05-29 17:58"
+    },
+    {
+     "user": 0,
+     "name": "OVL0.OVL",
+     "idx": 1,
+     "size": 96272,
+     "date": "1990-05-29 17:58"
+    },
+    {
+     "user": 0,
+     "name": "MGLAD.DAT",
+     "idx": 2,
+     "size": 72758,
+     "date": "1990-05-13 14:47"
+    },
+    {
+     "user": 0,
+     "name": "BATL.DAT",
+     "idx": 3,
+     "size": 96479,
+     "date": "1990-05-21 01:21"
+    },
+    {
+     "user": 0,
+     "name": "NAVL.DAT",
+     "idx": 4,
+     "size": 34705,
+     "date": "1990-05-24 02:50"
+    },
+    {
+     "user": 0,
+     "name": "CENT.DAT",
+     "idx": 5,
+     "size": 14770,
+     "date": "1990-05-29 17:49"
+    },
+    {
+     "user": 0,
+     "name": "MGLAD.DIR",
+     "idx": 6,
+     "size": 480,
+     "date": "1990-05-13 14:47"
+    },
+    {
+     "user": 0,
+     "name": "BATL.DIR",
+     "idx": 7,
+     "size": 440,
+     "date": "1990-05-21 01:21"
+    },
+    {
+     "user": 0,
+     "name": "NAVL.DIR",
+     "idx": 8,
+     "size": 100,
+     "date": "1990-05-24 02:50"
+    },
+    {
+     "user": 0,
+     "name": "CENT.DIR",
+     "idx": 9,
+     "size": 240,
+     "date": "1990-05-29 17:49"
+    }
+   ],
+   "used": 348673,
+   "free": 7168,
+   "added": "2026-12-18",
+   "setDisks": [
+    "disk-tandy-backup-centurion",
+    "disk-tandy-backup-centurion-data-1"
+   ]
+  },
+  {
+   "slug": "disk-tandy-backup-centurion-data-1",
+   "title": "Tandy Backup Centurion Data 1",
+   "image": null,
+   "size": 368640,
+   "photo": "Tandy-Backup-Centurion-Data-1.jpg",
+   "flux": null,
+   "desc": "Backup of the Centurion Data 1 disk, made by the original owner on a reused DEC RX50 disk (part BL N402A BK) and formatted with Tandy DOS 3.2.",
+   "listing": true,
+   "local": "private/Tandy-Backup-Centurion-Data-1.img",
+   "system": "dos",
+   "machine": "IBM PC",
+   "format": "Double sided, 40 tracks, 360K",
+   "cluster": 1024,
+   "files": [
+    {
+     "user": 0,
+     "name": "EMAP.DAT",
+     "idx": 0,
+     "size": 20221,
+     "date": "1990-04-22 01:40"
+    },
+    {
+     "user": 0,
+     "name": "EINIT.DAT",
+     "idx": 1,
+     "size": 25508,
+     "date": "1990-05-08 19:16"
+    },
+    {
+     "user": 0,
+     "name": "EGLAD.DAT",
+     "idx": 2,
+     "size": 52319,
+     "date": "1990-05-11 11:41"
+    },
+    {
+     "user": 0,
+     "name": "ERACE.DAT",
+     "idx": 3,
+     "size": 39629,
+     "date": "1990-05-13 17:46"
+    },
+    {
+     "user": 0,
+     "name": "ENEGO.DAT",
+     "idx": 4,
+     "size": 161108,
+     "date": "1990-05-13 23:47"
+    },
+    {
+     "user": 0,
+     "name": "ENAVAL.DAT",
+     "idx": 5,
+     "size": 38654,
+     "date": "1990-05-24 18:13"
+    },
+    {
+     "user": 0,
+     "name": "EMAP.DIR",
+     "idx": 6,
+     "size": 40,
+     "date": "1990-04-22 01:40"
+    },
+    {
+     "user": 0,
+     "name": "EINIT.DIR",
+     "idx": 7,
+     "size": 140,
+     "date": "1990-05-08 19:16"
+    },
+    {
+     "user": 0,
+     "name": "EGLAD.DIR",
+     "idx": 8,
+     "size": 480,
+     "date": "1990-05-11 11:41"
+    },
+    {
+     "user": 0,
+     "name": "ERACE.DIR",
+     "idx": 9,
+     "size": 280,
+     "date": "1990-05-13 17:46"
+    },
+    {
+     "user": 0,
+     "name": "ENEGO.DIR",
+     "idx": 10,
+     "size": 2040,
+     "date": "1990-05-13 23:47"
+    },
+    {
+     "user": 0,
+     "name": "ENAVAL.DIR",
+     "idx": 11,
+     "size": 520,
+     "date": "1990-05-24 18:13"
+    }
+   ],
+   "used": 340939,
+   "free": 15360,
+   "added": "2026-12-18",
+   "set": "disk-tandy-backup-centurion",
+   "setTitle": "Tandy Backup Centurion"
+  },
+  {
    "slug": "disk-xmas86",
    "title": "xmas86",
    "image": null,
