@@ -1,6 +1,6 @@
 # Rieley's Archive
 
-A static website for archived floppy disks. It shows every disk with a photo, a DIR printout and a file list, lets visitors search by disk name, file name or text on the disk, filters by machine, boots any Kaypro II or Kaypro 4 disk in a virtual Kaypro, and runs PC disks on a DOS PC, all right in the browser.
+A static website for archived floppy disks. It shows every disk with a photo, a DIR printout and a file list, lets visitors search by disk name, file name or text on the disk, filters by machine, and runs disks right in the browser on emulators for the machines they came from: a virtual Kaypro for CP/M disks and a DOS PC for PC disks so far.
 
 ## What's in this folder
 
